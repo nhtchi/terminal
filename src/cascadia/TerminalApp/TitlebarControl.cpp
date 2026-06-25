@@ -181,6 +181,11 @@ namespace winrt::TerminalApp::implementation
         MinMaxCloseControl().ReleaseButtons();
     }
 
+    void TitlebarControl::UpdateCaptionButtonTheme(winrt::Windows::UI::Xaml::Media::Brush brush)
+    {
+        _backgroundChanged(brush);
+    }
+
     void TitlebarControl::_backgroundChanged(winrt::Windows::UI::Xaml::Media::Brush brush)
     {
         // Loosely cribbed from TerminalPage::_SetNewTabButtonColor

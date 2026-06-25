@@ -155,6 +155,7 @@ namespace Microsoft.Terminal.Control
         CursorDisplayState CursorVisibility;
 
         Windows.UI.Xaml.Media.Brush BackgroundBrush { get; };
+        void UseHostBackground(Boolean useHostBackground);
 
         void ColorSelection(SelectionColor fg, SelectionColor bg, Microsoft.Terminal.Core.MatchMode matchMode);
 

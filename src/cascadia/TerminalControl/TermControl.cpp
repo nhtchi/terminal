@@ -1072,6 +1072,7 @@ namespace winrt::Microsoft::Terminal::Control::implementation
     {
         auto settings{ _core.Settings() };
         auto bgColor = til::color{ _core.FocusedAppearance().DefaultBackground() };
+        Media::Brush backgroundBrush{ nullptr };
 
         auto transparentBg = settings.UseBackgroundImageForWindow();
         if (transparentBg)
@@ -1085,7 +1086,7 @@ namespace winrt::Microsoft::Terminal::Control::implementation
         {
             // See if we've already got an acrylic background brush
             // to avoid the flicker when setting up a new one
-            auto acrylic = RootGrid().Background().try_as<Media::AcrylicBrush>();
+            auto acrylic = BackgroundBrush().try_as<Media::AcrylicBrush>();
 
             // Instantiate a brush if there's not already one there
             if (acrylic == nullptr)
@@ -1105,11 +1106,7 @@ namespace winrt::Microsoft::Terminal::Control::implementation
             // Apply brush settings
             acrylic.TintOpacity(_core.Opacity());
 
-            // Apply brush to control if it's not already there
-            if (RootGrid().Background() != acrylic)
-            {
-                RootGrid().Background(acrylic);
-            }
+            backgroundBrush = acrylic;
         }
         else
         {
@@ -1117,10 +1114,24 @@ namespace winrt::Microsoft::Terminal::Control::implementation
             solidColor.Opacity(_core.Opacity());
             solidColor.Color(bgColor);
 
-            RootGrid().Background(solidColor);
+            backgroundBrush = solidColor;
         }
 
-        BackgroundBrush(RootGrid().Background());
+        BackgroundBrush(backgroundBrush);
+        _updateRootGridBackground();
+    }
+
+    void TermControl::_updateRootGridBackground()
+    {
+        if (_useHostBackground)
+        {
+            Media::SolidColorBrush transparent{ Windows::UI::Colors::Transparent() };
+            RootGrid().Background(transparent);
+        }
+        else
+        {
+            RootGrid().Background(BackgroundBrush());
+        }
     }
 
     // Method Description:
@@ -1157,17 +1168,17 @@ namespace winrt::Microsoft::Terminal::Control::implementation
             bg = Windows::UI::Colors::Transparent();
         }
 
-        if (auto acrylic = RootGrid().Background().try_as<Media::AcrylicBrush>())
+        if (auto acrylic = BackgroundBrush().try_as<Media::AcrylicBrush>())
         {
             acrylic.FallbackColor(bg);
             acrylic.TintColor(bg);
         }
-        else if (auto solidColor = RootGrid().Background().try_as<Media::SolidColorBrush>())
+        else if (auto solidColor = BackgroundBrush().try_as<Media::SolidColorBrush>())
         {
             solidColor.Color(bg);
         }
 
-        BackgroundBrush(RootGrid().Background());
+        _updateRootGridBackground();
 
         // Don't use the normal BackgroundBrush() Observable Property setter
         // here. (e.g. `BackgroundBrush()`). The one from the macro will
@@ -1178,7 +1189,6 @@ namespace winrt::Microsoft::Terminal::Control::implementation
         // up.
         //
         // Firing it manually makes sure it does.
-        _BackgroundBrush = RootGrid().Background();
         PropertyChanged.raise(*this, Data::PropertyChangedEventArgs{ L"BackgroundBrush" });
 
         _isBackgroundLight = _isColorLight(bg);
@@ -1208,7 +1218,7 @@ namespace winrt::Microsoft::Terminal::Control::implementation
         // user asks for <100% opacity. Even when we remove this Windows 10
         // fallback, we may still need this for something like changing if
         // acrylic is enabled at runtime (GH#2531)
-        if (auto acrylic = RootGrid().Background().try_as<Media::AcrylicBrush>())
+        if (auto acrylic = BackgroundBrush().try_as<Media::AcrylicBrush>())
         {
             if (!useAcrylic)
             {
@@ -1218,7 +1228,7 @@ namespace winrt::Microsoft::Terminal::Control::implementation
             changed = acrylic.TintOpacity() != opacity;
             acrylic.TintOpacity(opacity);
         }
-        else if (auto solidColor = RootGrid().Background().try_as<Media::SolidColorBrush>())
+        else if (auto solidColor = BackgroundBrush().try_as<Media::SolidColorBrush>())
         {
             if (useAcrylic)
             {
@@ -1232,6 +1242,7 @@ namespace winrt::Microsoft::Terminal::Control::implementation
         // transparency of the titlebar too.
         if (changed)
         {
+            _updateRootGridBackground();
             PropertyChanged.raise(*this, Data::PropertyChangedEventArgs{ L"BackgroundBrush" });
         }
     }
@@ -3750,6 +3761,15 @@ namespace winrt::Microsoft::Terminal::Control::implementation
     //   defines an "Opacity", which we're actually not setting at all. We're
     //   not overriding or changing _that_ value. Callers that want the opacity
     //   set by the settings should call this instead.
+    void TermControl::UseHostBackground(const bool useHostBackground)
+    {
+        if (_useHostBackground != useHostBackground)
+        {
+            _useHostBackground = useHostBackground;
+            _updateRootGridBackground();
+        }
+    }
+
     float TermControl::BackgroundOpacity() const
     {
         return _core.Opacity();

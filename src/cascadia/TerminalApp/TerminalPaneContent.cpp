@@ -27,6 +27,7 @@ namespace winrt::TerminalApp::implementation
         _cache{ cache },
         _profile{ profile }
     {
+        _control.UseHostBackground(true);
         _setupControlEvents();
     }
 

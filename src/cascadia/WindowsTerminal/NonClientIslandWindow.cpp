@@ -1192,7 +1192,9 @@ bool NonClientIslandWindow::_IsTitlebarVisible() const
 
 void NonClientIslandWindow::SetTitlebarBackground(winrt::Windows::UI::Xaml::Media::Brush brush)
 {
-    _titlebar.Background(brush);
+    _rootGrid.Background(brush);
+    _titlebar.Background(winrt::Windows::UI::Xaml::Media::SolidColorBrush{ winrt::Windows::UI::Colors::Transparent() });
+    _titlebar.UpdateCaptionButtonTheme(brush);
 }
 
 void NonClientIslandWindow::UseMica(const bool newValue, const double titlebarOpacity)

@@ -176,6 +176,7 @@ namespace winrt::Microsoft::Terminal::Control::implementation
         void UpdateWinGetSuggestions(Windows::Foundation::Collections::IVector<hstring> suggestions);
 
         void AdjustOpacity(const float opacity, const bool relative);
+        void UseHostBackground(const bool useHostBackground);
 
         bool RawWriteKeyEvent(const WORD vkey, const WORD scanCode, const winrt::Microsoft::Terminal::Core::ControlKeyStates modifiers, const bool keyDown);
         bool RawWriteChar(const wchar_t character, const WORD scanCode, const winrt::Microsoft::Terminal::Core::ControlKeyStates modifiers);
@@ -318,6 +319,7 @@ namespace winrt::Microsoft::Terminal::Control::implementation
         bool _showMarksInScrollbar{ false };
 
         bool _isBackgroundLight{ false };
+        bool _useHostBackground{ false };
         bool _detached{ false };
         til::CoordType _searchScrollOffset = 0;
 
@@ -350,6 +352,7 @@ namespace winrt::Microsoft::Terminal::Control::implementation
         void _SetBackgroundImage(const IControlAppearance& newAppearance);
 
         void _InitializeBackgroundBrush();
+        void _updateRootGridBackground();
         safe_void_coroutine _coreBackgroundColorChanged(const IInspectable& sender, const IInspectable& args);
         void _changeBackgroundColor(til::color bg);
         static bool _isColorLight(til::color bg) noexcept;
