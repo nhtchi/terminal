@@ -15,6 +15,7 @@ namespace winrt::TerminalApp::implementation
         void PressButton(CaptionButton button);
         safe_void_coroutine ClickButton(CaptionButton button);
         void ReleaseButtons();
+        void UpdateCaptionButtonTheme(winrt::Windows::UI::Xaml::Media::Brush brush);
         float CaptionButtonWidth();
 
         bool Focused();

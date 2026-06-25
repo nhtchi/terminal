@@ -34,6 +34,18 @@
                  CanReorderTabs="True"
                  IsAddTabButtonVisible="false"
                  TabWidthMode="Equal">
+        <mux:TabView.Resources>
+            <SolidColorBrush x:Key="TabViewBorderBrush"
+                             Color="Transparent" />
+            <SolidColorBrush x:Key="TabViewItemSeparator"
+                             Color="Transparent" />
+            <CornerRadius x:Key="TabViewItemHeaderCornerRadius">18</CornerRadius>
+            <Thickness x:Key="TabViewItemBorderThickness">0</Thickness>
+            <Style TargetType="mux:TabViewItem">
+                <Setter Property="Margin" Value="3,4,3,4" />
+                <Setter Property="BorderThickness" Value="0" />
+            </Style>
+        </mux:TabView.Resources>
 
         <mux:TabView.TabStripHeader>
             <StackPanel Orientation="Horizontal">
@@ -79,10 +91,10 @@
 
         <mux:TabView.TabStripFooter>
             <Grid>
-                <!--  Remove this border after WinUI 2.8  -->
+                <!--  Keep the tab strip visually merged with the terminal surface.  -->
                 <Border Height="1"
                         VerticalAlignment="Bottom"
-                        Background="{ThemeResource CardStrokeColorDefaultBrush}" />
+                        Background="Transparent" />
 
                 <mux:SplitButton x:Name="NewTabButton"
                                  x:Uid="NewTabSplitButton"
@@ -94,6 +106,7 @@
                                  AllowDrop="True"
                                  AutomationProperties.AccessibilityView="Control"
                                  BorderThickness="0"
+                                 CornerRadius="12"
                                  Click="OnNewTabButtonClick"
                                  Content="&#xE710;"
                                  DragOver="OnNewTabButtonDragOver"
