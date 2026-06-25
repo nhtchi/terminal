@@ -9,6 +9,7 @@
              xmlns:local="using:TerminalApp"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:primitives="using:Microsoft.UI.Xaml.Controls.Primitives"
+             xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
              mc:Ignorable="d">
     <!--
         If you want to prove this works, then add `RequestedTheme="Light"` to
@@ -47,7 +48,11 @@
                     <!--  Suppress top padding  -->
                     <Thickness x:Key="TabViewHeaderPadding">0,0,0,0</Thickness>
 
-                    <Thickness x:Key="TabViewItemBorderThickness">1,1,1,0</Thickness>
+                    <!--
+                        Capsule / "pill" tab retemplate lives where the tabs do, in
+                        TabRowControl.xaml's TabView.Resources, so its ThemeResource
+                        lookups resolve in the TabView's scope.
+                    -->
 
                     <!--
                         Disable the EntranceThemeTransition for our muxc:TabView, which would slowly slide in the tabs
