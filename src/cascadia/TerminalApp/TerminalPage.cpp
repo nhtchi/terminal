@@ -5174,6 +5174,18 @@ namespace winrt::TerminalApp::implementation
                 }
             }
         }
+        // Fallback: the pane's "last focused content" brush is often null early in
+        // startup (before the pane tree is wired up) even though the terminal's own
+        // background brush already exists. Pull it from the active control directly so
+        // the tab row is tinted with the terminal's actual color (seamless) rather than
+        // falling back to the theme's grey TabViewBackground.
+        if (!terminalBrush)
+        {
+            if (const auto& control{ _GetActiveControl() })
+            {
+                terminalBrush = control.BackgroundBrush();
+            }
+        }
 
         // GH#19604: Get the theme's tabRow color to use as the acrylic tint.
         const auto tabRowBg{ theme.TabRow() ? (_activated ? theme.TabRow().Background() :
@@ -5187,12 +5199,42 @@ namespace winrt::TerminalApp::implementation
                 bgColor = ThemeColor::ColorFromBrush(tabRowBg.Evaluate(res, terminalBrush, true));
             }
 
+            // Match the terminal pane for a seamless tab row. We can't reuse the pane's
+            // own AcrylicBrush object (a brush already attached to the terminal renders as
+            // a fallback color if assigned to a second element), so we take just its tint
+            // *color* and build our own `Backdrop` acrylic with the same color + opacity.
+            // `Backdrop` (unlike the default `HostBackdrop`) renders even when the window
+            // is inactive, so the tab row stays translucent and never flickers on focus
+            // changes. This re-runs whenever the terminal's BackgroundBrush changes (see
+            // the term.PropertyChanged handler), so the tint tracks the focused terminal.
+            // Inherit the editor's exact acrylic so the tab row matches by construction
+            // instead of by guessing. The pane's brush (TermControl::_InitializeBackgroundBrush)
+            // is a `Backdrop` AcrylicBrush; we clone its tint color, opacity, and luminosity
+            // into a fresh brush. (We can't reuse the pane's brush object directly - a brush
+            // already attached to one element renders as a fallback color on a second.)
+            auto tintOpacity = 0.5;
+            Windows::Foundation::IReference<double> tintLuminosityOpacity{ nullptr };
+            if (const auto termAcrylic = terminalBrush.try_as<Media::AcrylicBrush>())
+            {
+                bgColor = termAcrylic.TintColor();
+                tintOpacity = termAcrylic.TintOpacity();
+                tintLuminosityOpacity = termAcrylic.TintLuminosityOpacity();
+            }
+            else if (terminalBrush)
+            {
+                bgColor = ThemeColor::ColorFromBrush(terminalBrush);
+            }
+            else if (tabRowBg)
+            {
+                bgColor = ThemeColor::ColorFromBrush(tabRowBg.Evaluate(res, terminalBrush, true));
+            }
+
             const auto acrylicBrush = Media::AcrylicBrush();
-            acrylicBrush.BackgroundSource(Media::AcrylicBackgroundSource::HostBackdrop);
+            acrylicBrush.BackgroundSource(Media::AcrylicBackgroundSource::Backdrop);
             acrylicBrush.FallbackColor(bgColor);
             acrylicBrush.TintColor(bgColor);
-            acrylicBrush.TintOpacity(0.5);
-
+            acrylicBrush.TintOpacity(tintOpacity);
+            acrylicBrush.TintLuminosityOpacity(tintLuminosityOpacity);
             TitlebarBrush(acrylicBrush);
         }
         else if (tabRowBg)

@@ -22,6 +22,7 @@
     "tabWidthMode": "equal",
     "tabSwitcherMode": "inOrder",
     "showAdminShield": true,
+    "useAcrylicInTabRow": true,
 
     // Miscellaneous
     "warning.confirmOnClose": "automatic",
@@ -52,7 +53,8 @@
             "snapOnInput": true,
             "altGrAliasing": true,
             "startingDirectory": "%USERPROFILE%",
-            "useAcrylic": false
+            "opacity": 50,
+            "useAcrylic": true
         },
         {
             "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
@@ -71,7 +73,8 @@
             "snapOnInput": true,
             "altGrAliasing": true,
             "startingDirectory": "%USERPROFILE%",
-            "useAcrylic": false
+            "opacity": 50,
+            "useAcrylic": true
         }
     ],
     "schemes":
@@ -463,8 +466,8 @@
                 "applicationTheme": "dark"
             },
             "tab": {
-                "background": "terminalBackground",
-                "unfocusedBackground": "#00000000"
+                "background": "#6E6E6EFF",
+                "unfocusedBackground": "#A0A0A040"
             },
             "tabRow": {
                 "unfocusedBackground": "#333333FF"
