@@ -272,26 +272,13 @@ void SettingsLoader::GenerateExtensionPackagesFromProfileGenerators()
 }
 
 // A new settings.json gets a special treatment:
-// 1. The default profile is a PowerShell 7+ one, if one was generated,
-//    and falls back to the standard PowerShell 5 profile otherwise.
+// 1. The default profile is cmd.exe.
 // 2. cmd.exe gets a localized name.
 void SettingsLoader::ApplyRuntimeInitialSettings()
 {
     // 1.
     {
-        const auto preferredPowershellProfile = PowershellCoreProfileGenerator::GetPreferredPowershellProfileName();
-        auto guid = DEFAULT_WINDOWS_POWERSHELL_GUID;
-
-        for (const auto& profile : inboxSettings.profiles)
-        {
-            if (profile->Name() == preferredPowershellProfile)
-            {
-                guid = profile->Guid();
-                break;
-            }
-        }
-
-        userSettings.globals->DefaultProfile(guid);
+        userSettings.globals->DefaultProfile(DEFAULT_COMMAND_PROMPT_GUID);
     }
 
     // 2.
